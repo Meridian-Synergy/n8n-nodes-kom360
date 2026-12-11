@@ -133,3 +133,7 @@ npm run lint  # n8n community node linter
 ## License
 
 [MIT](LICENSE.md)
+
+## Contributing
+
+Bug fixes and improvements are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
