@@ -1,0 +1,346 @@
+{
+  "name": "Kom360 : chaque matin, tâches dues et brief",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "name": "Lancer à la main"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 * * 1-5"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "name": "Chaque matin à 8 h (lun-ven)"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.kom360.com",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "get_status",
+          "cachedResultName": "get_status"
+        },
+        "inputMode": "json",
+        "jsonInput": "{}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        100
+      ],
+      "name": "Kom360 : statut",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kom360 (clé d'instance)",
+          "id": ""
+        }
+      },
+      "notes": "Organisation, instance, droits de la clé",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.kom360.com",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "get_tasks_due",
+          "cachedResultName": "get_tasks_due"
+        },
+        "inputMode": "json",
+        "jsonInput": "{}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        100
+      ],
+      "name": "Kom360 : tâches dues",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kom360 (clé d'instance)",
+          "id": ""
+        }
+      },
+      "notes": "Ce que Kom360 demande maintenant",
+      "notesInFlow": true,
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Une tâche due de compte par élément (une tâche d'organisation n'a pas de compte).\nconst r = $input.first().json.structuredContent ?? {};\nreturn (r.due ?? []).filter(d => d.task.account).map(d => ({ json: d }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        100
+      ],
+      "name": "Une tâche par élément"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.kom360.com",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "start_job",
+          "cachedResultName": "start_job"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ { task_id: $json.task.id, open_sessions: [$json.task.account.network] } }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        100
+      ],
+      "name": "Kom360 : ouvrir le passage",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kom360 (clé d'instance)",
+          "id": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.kom360.com",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "get_brief",
+          "cachedResultName": "get_brief"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ { job: $json.structuredContent.job.id } }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        100
+      ],
+      "name": "Kom360 : brief",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kom360 (clé d'instance)",
+          "id": ""
+        }
+      },
+      "notes": "Règles, plafonds restants, cibles, posts, stratégie",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.kom360.com",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "list",
+          "value": "finish_job",
+          "cachedResultName": "finish_job"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ { job: $('Kom360 : ouvrir le passage').item.json.structuredContent.job.id, status: 'skipped', summary: 'Lecture du brief par n8n, aucun geste.' } }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1560,
+        100
+      ],
+      "name": "Kom360 : fermer le passage",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kom360 (clé d'instance)",
+          "id": ""
+        }
+      },
+      "notes": "Exemple en lecture seule : aucun geste fait",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Lis les tâches dues de Kom360 (get_tasks_due) et résume-les.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        260,
+        420
+      ],
+      "name": "Agent IA (modèle à brancher)",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://mcp.kom360.com",
+        "authentication": "bearerAuth",
+        "include": "selected",
+        "includeTools": [
+          "get_status",
+          "get_tasks_due",
+          "start_job",
+          "get_brief",
+          "finish_job"
+        ],
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        420,
+        640
+      ],
+      "name": "Kom360 MCP Client Tool",
+      "credentials": {
+        "httpBearerAuth": {
+          "name": "Kom360 (clé d'instance)",
+          "id": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Kom360 : chaque matin, tâches dues et brief\nIdentifiant : **Bearer Auth**, jeton = clé d'instance `k360_…` (droits read + gestures).\n\nLigne du haut : appels directs (nœud **MCP Client**), sans modèle.\nLigne du bas : **MCP Client Tool** branché sur un agent IA (désactivé : brancher un modèle).",
+        "height": 220,
+        "width": 520
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ],
+      "name": "Note"
+    }
+  ],
+  "connections": {
+    "Lancer à la main": {
+      "main": [
+        [
+          {
+            "node": "Kom360 : statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chaque matin à 8 h (lun-ven)": {
+      "main": [
+        [
+          {
+            "node": "Kom360 : statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kom360 : statut": {
+      "main": [
+        [
+          {
+            "node": "Kom360 : tâches dues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kom360 : tâches dues": {
+      "main": [
+        [
+          {
+            "node": "Une tâche par élément",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Une tâche par élément": {
+      "main": [
+        [
+          {
+            "node": "Kom360 : ouvrir le passage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kom360 : ouvrir le passage": {
+      "main": [
+        [
+          {
+            "node": "Kom360 : brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kom360 : brief": {
+      "main": [
+        [
+          {
+            "node": "Kom360 : fermer le passage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kom360 MCP Client Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agent IA (modèle à brancher)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  }
+}

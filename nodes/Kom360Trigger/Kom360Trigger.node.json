@@ -1,0 +1,18 @@
+{
+	"node": "n8n-nodes-kom360.kom360Trigger",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Marketing & Content", "Communication"],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/Meridian-Synergy/n8n-nodes-kom360?tab=readme-ov-file#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://github.com/Meridian-Synergy/n8n-nodes-kom360?tab=readme-ov-file"
+			}
+		]
+	}
+}
