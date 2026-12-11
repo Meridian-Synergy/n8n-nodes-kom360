@@ -1,0 +1,57 @@
+{
+	"name": "n8n-nodes-kom360",
+	"version": "0.1.0",
+	"description": "n8n community nodes for Kom360: read the tasks due and the brief, reserve and record gestures, submit posts and record publications, with an AI instance key.",
+	"license": "MIT",
+	"homepage": "https://kom360.com",
+	"keywords": [
+		"n8n-community-node-package",
+		"n8n",
+		"kom360",
+		"mcp",
+		"social media"
+	],
+	"author": {
+		"name": "Meridian Synergy",
+		"email": "support@kom360.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Meridian-Synergy/n8n-nodes-kom360.git"
+	},
+	"scripts": {
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"test": "node --test test/*.test.js",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
+	},
+	"files": [
+		"dist"
+	],
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"strict": true,
+		"credentials": [
+			"dist/credentials/Kom360Api.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Kom360/Kom360.node.js",
+			"dist/nodes/Kom360Trigger/Kom360Trigger.node.js"
+		]
+	},
+	"devDependencies": {
+		"@n8n/node-cli": "0.58.7",
+		"eslint": "9.39.4",
+		"n8n-workflow": "2.49.4",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	}
+}
