@@ -1,7 +1,7 @@
 {
 	"name": "n8n-nodes-kom360",
 	"version": "0.1.0",
-	"description": "n8n community nodes for Kom360: read the tasks due and the brief, reserve and record gestures, submit posts and record publications, with an AI instance key.",
+	"description": "n8n community nodes for Kom360: run the agent loop over REST (jobs, brief, gestures, publications due), read tasks, posts and the journal, submit posts, with an AI instance key.",
 	"license": "MIT",
 	"homepage": "https://kom360.com",
 	"keywords": [

@@ -1,0 +1,444 @@
+{
+  "name": "Kom360 : boucle de l'agent par le REST (passage, geste, publication)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "name": "Essai"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "getGuide",
+        "lang": "fr"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "name": "Guide",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "declareInstance",
+        "vendor": "other",
+        "agent": [
+          "n8n"
+        ],
+        "hosting": "local",
+        "machine": "n8n local (Docker)"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "name": "Se presenter",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "getStatus"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "name": "Statut",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "getTasksDue"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "name": "Taches dues",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "startJob",
+        "activityType": "engagement",
+        "jobAccount": "exemple.n8n"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "name": "Passage refuse",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "startJob",
+        "activityType": "engagement",
+        "jobAccount": "exemple.n8n",
+        "openSessions": [
+          "instagram"
+        ]
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "name": "Ouvrir passage",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "getBrief",
+        "job": "={{ $('Ouvrir passage').first().json.job.id }}"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        0
+      ],
+      "name": "Brief",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "reserveAction",
+        "job": "={{ $('Ouvrir passage').first().json.job.id }}",
+        "target": "ig-001",
+        "gesture": "like_post",
+        "reserveFields": {
+          "url": "https://example.org/post/1"
+        }
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        0
+      ],
+      "name": "Reserver geste",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "recordAction",
+        "token": "={{ $('Reserver geste').first().json.token }}",
+        "actionStatus": "done",
+        "recordFields": {
+          "evidence": "Essai n8n local : bouton J'aime actif"
+        }
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        0
+      ],
+      "name": "Inscrire geste",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "reserveAction",
+        "job": "={{ $('Ouvrir passage').first().json.job.id }}",
+        "target": "ig-001",
+        "gesture": "like_post",
+        "reserveFields": {
+          "url": "https://example.org/post/1"
+        }
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        0
+      ],
+      "name": "Geste deja fait",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "finishJob",
+        "job": "={{ $('Ouvrir passage').first().json.job.id }}",
+        "jobStatus": "done",
+        "summary": "Essai de la boucle par le REST depuis n8n"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        2420,
+        0
+      ],
+      "name": "Fermer passage",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "getPublicationsDue"
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        0
+      ],
+      "name": "Publications dues",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "recordPublication",
+        "variant": "={{ $('Publications dues').first().json.due[0].variant_id }}",
+        "publicationStatus": "published",
+        "publicationFields": {
+          "url": "https://example.org/p/essai-n8n"
+        }
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        0
+      ],
+      "name": "Marquer publiee",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "agentLoop",
+        "operation": "reportIncident",
+        "incidentType": "tool_blocked",
+        "incidentFields": {
+          "account": "exemple.n8n",
+          "detail": "Essai n8n : rien de bloqué en réalité"
+        }
+      },
+      "type": "n8n-nodes-kom360.kom360",
+      "typeVersion": 1,
+      "position": [
+        3080,
+        0
+      ],
+      "name": "Incident",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Essai": {
+      "main": [
+        [
+          {
+            "node": "Guide",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guide": {
+      "main": [
+        [
+          {
+            "node": "Se presenter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Se presenter": {
+      "main": [
+        [
+          {
+            "node": "Statut",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Statut": {
+      "main": [
+        [
+          {
+            "node": "Taches dues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Taches dues": {
+      "main": [
+        [
+          {
+            "node": "Passage refuse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Passage refuse": {
+      "main": [
+        [
+          {
+            "node": "Ouvrir passage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ouvrir passage": {
+      "main": [
+        [
+          {
+            "node": "Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Brief": {
+      "main": [
+        [
+          {
+            "node": "Reserver geste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserver geste": {
+      "main": [
+        [
+          {
+            "node": "Inscrire geste",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Inscrire geste": {
+      "main": [
+        [
+          {
+            "node": "Geste deja fait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Geste deja fait": {
+      "main": [
+        [
+          {
+            "node": "Fermer passage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fermer passage": {
+      "main": [
+        [
+          {
+            "node": "Publications dues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publications dues": {
+      "main": [
+        [
+          {
+            "node": "Marquer publiee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marquer publiee": {
+      "main": [
+        [
+          {
+            "node": "Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all"
+  }
+}

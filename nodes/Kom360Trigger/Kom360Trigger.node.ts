@@ -6,7 +6,13 @@ import type {
 	IPollFunctions,
 } from 'n8n-workflow';
 import { NodeConnectionTypes } from 'n8n-workflow';
-import { dueOccurrences, kom360RequestAll, organisationId } from '../Kom360/shared/transport';
+import {
+	dueOccurrences,
+	kom360Request,
+	kom360RequestAll,
+	organisationId,
+} from '../Kom360/shared/transport';
+import { agentCall, publicationsDueCandidates } from '../Kom360/shared/agent';
 import { selectNew, type SeenMap } from './dedupe';
 
 export class Kom360Trigger implements INodeType {
@@ -17,7 +23,8 @@ export class Kom360Trigger implements INodeType {
 		group: ['trigger'],
 		version: 1,
 		subtitle: '={{$parameter["event"]}}',
-		description: 'Starts the workflow when Kom360 has a new task due or a newly approved post',
+		description:
+			'Starts the workflow when Kom360 has a new task due, a newly approved post or a publication due now',
 		defaults: { name: 'Kom360 Trigger' },
 		polling: true,
 		inputs: [],
@@ -39,6 +46,12 @@ export class Kom360Trigger implements INodeType {
 						value: 'postApproved',
 						description: 'A post variant is approved and waits to be published (key right "read")',
 					},
+					{
+						name: 'Publication Due',
+						value: 'publicationDue',
+						description:
+							'A variant is due to be published now, as the agent loop sees it (key right "posts")',
+					},
 				],
 				default: 'taskDue',
 			},
@@ -57,14 +70,20 @@ export class Kom360Trigger implements INodeType {
 		const account = (this.getNodeParameter('account', '') as string).trim();
 		let candidates: Array<{ key: string; json: IDataObject }> = [];
 
-		const org = await organisationId(this);
-
-		if (event === 'taskDue') {
+		if (event === 'publicationDue') {
+			// Boucle de l'agent (REST /v1/agent) : la liste « due » de get_publications_due.
+			const call = agentCall('getPublicationsDue', { account });
+			candidates = publicationsDueCandidates(
+				await kom360Request(this, call.method, call.path, { qs: call.qs }),
+			);
+		} else if (event === 'taskDue') {
+			const org = await organisationId(this);
 			candidates = (await dueOccurrences(this, org, account)).map((o) => ({
 				key: `${o.task_id}@${o.due_at}`,
 				json: o,
 			}));
 		} else {
+			const org = await organisationId(this);
 			const posts = await kom360RequestAll(this, `/v1/organisations/${org}/posts`, 'posts', {
 				status: 'approved',
 				...(account ? { account } : {}),
